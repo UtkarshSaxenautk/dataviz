@@ -209,6 +209,12 @@ describe('getGaugeBarSeries with segments', () => {
   it('keeps the value text of the gauge', () => {
     expect(getGaugeBarSeries(item({ segments }), context).detail?.show).toBe(true);
   });
+
+  it('draws the track and the progress arc when the list has no segment', () => {
+    const series = getGaugeBarSeries(item({ segments: [] }), context);
+    expect(series.axisLine?.lineStyle?.color).toEqual([[1, '#222']]);
+    expect(series.progress?.show).toBe(true);
+  });
 });
 
 describe('getGaugeSeries', () => {

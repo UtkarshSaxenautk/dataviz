@@ -153,8 +153,10 @@ export function getGaugeSegmentStops(segments: GaugeSegment[]): Array<[number, s
  * https://echarts.apache.org/en/option.html#series-gauge.progress
  */
 export function getGaugeBarSeries(item: GaugeItem, { angles, style, zlevel }: GaugeSeriesContext): GaugeSeriesOption {
-  const { value, geometry, text, segments } = item;
+  const { value, geometry, text } = item;
   const hasNumber = Number.isFinite(value.numeric);
+  // An empty list has no segment to draw, so the gauge draws the bar with no segments.
+  const segments = item.segments?.length ? item.segments : undefined;
 
   return {
     type: 'gauge',

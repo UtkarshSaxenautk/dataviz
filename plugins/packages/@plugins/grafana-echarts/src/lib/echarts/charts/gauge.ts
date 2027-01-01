@@ -138,8 +138,9 @@ function getValueColor(display: FieldDisplay, fallback: string): (value: number)
 }
 
 /**
- * The segments of a gauge bar, else `undefined` for a bar with one segment. A filled segment has the color of the
- * value at its start, and the other segments have the segment track color.
+ * The segments of a gauge bar, else `undefined` for a bar with one segment. A gauge that is too small for one
+ * segment also gets `undefined`, so it draws the bar with no segments. A filled segment has the color of the value at
+ * its start, and the other segments have the segment track color.
  */
 function resolveGaugeSegments(
   value: GaugeValue,
@@ -153,14 +154,18 @@ function resolveGaugeSegments(
   }
   const range = value.max - value.min;
   const clamped = Math.min(Math.max(value.numeric, value.min), value.max);
-  const colorOf = getValueColor(display, value.color);
-  return layoutGaugeSegments({
+  const slots = layoutGaugeSegments({
     count: render.segmentCount,
     spacing: render.segmentSpacing,
     arcDegrees: context.angles.startAngle - context.angles.endAngle,
     geometry,
     fraction: Number.isFinite(value.numeric) ? (clamped - value.min) / range : NaN,
-  }).map((slot) => ({
+  });
+  if (slots.length === 0) {
+    return undefined;
+  }
+  const colorOf = getValueColor(display, value.color);
+  return slots.map((slot) => ({
     from: slot.from,
     to: slot.to,
     color: slot.filled ? colorOf(value.min + range * slot.start) : context.style.segmentTrackColor,
